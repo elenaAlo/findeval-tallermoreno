@@ -1,5 +1,6 @@
 <?php
 // Subida de fotografías del vehículo que trae el cliente
+session_start();
 include_once __DIR__ . '/config.php';
 
 if (empty($_SESSION['usuario'])) {

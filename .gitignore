@@ -16,3 +16,4 @@ config.local.php
 *.orig
 *~
 *.log
+uploads/
