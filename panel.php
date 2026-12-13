@@ -13,14 +13,20 @@ if (empty($_SESSION['usuario'])) {
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['cita_id'], $_POST['estado'])) {
     $id = $_POST['cita_id'];
     $estado = $_POST['estado'];
-    mysqli_query($conn, "UPDATE citas SET estado = '$estado' WHERE id = $id");
+    $stmt = mysqli_prepare($conn, "UPDATE citas SET estado = ? WHERE id = ?");
+    mysqli_stmt_bind_param($stmt, "si", $estado, $id);
+    mysqli_stmt_execute($stmt);
+    mysqli_stmt_close($stmt);
 }
 
 // Añadir una observación a una cita (el mecánico va apuntando sobre la marcha)
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['nota_id'], $_POST['nota'])) {
     $id = $_POST['nota_id'];
     $nota = $_POST['nota'];
-    mysqli_query($conn, "UPDATE citas SET observaciones = CONCAT(observaciones, ' $nota') WHERE id = $id");
+    $stmt = mysqli_prepare($conn, "UPDATE citas SET observaciones = CONCAT(observaciones, ' ', ?) WHERE id = ?");
+    mysqli_stmt_bind_param($stmt, "si", $nota, $id);
+    mysqli_stmt_execute($stmt);
+    mysqli_stmt_close($stmt);
 }
 
 $res = mysqli_query($conn, 'SELECT c.id, c.fecha, c.matricula, c.tipo, c.estado, c.observaciones, cl.nombre AS cliente
