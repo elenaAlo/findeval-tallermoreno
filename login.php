@@ -11,8 +11,11 @@ $error = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $email    = $_POST['email'];
     $password = md5($_POST['password']);
-    $sql = "SELECT id, nombre, email FROM personal WHERE email = '$email' AND password = '$password'";
-    $res = mysqli_query($conn, $sql);
+    $sql = "SELECT id, nombre, email FROM personal WHERE email = ? AND password = ?";
+    $stmt = mysqli_prepare($conn, $sql);
+    mysqli_stmt_bind_param($stmt, "ss", $email, $password);
+    mysqli_stmt_execute($stmt);
+    $res = mysqli_stmt_get_result($stmt);
     if ($res && $fila = mysqli_fetch_assoc($res)) {
         $_SESSION['usuario'] = $fila['nombre'];
         $_SESSION['usuario_id'] = $fila['id'];
