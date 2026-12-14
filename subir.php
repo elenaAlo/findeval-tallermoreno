@@ -10,7 +10,7 @@ if (empty($_SESSION['usuario'])) {
 
 $mensaje = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['foto'])) {
-    $destino = RUTA_UPLOADS . '/' . $_FILES['foto']['name'];
+    $destino = RUTA_UPLOADS . '/' . basename($_FILES['foto']['name']);
     if (move_uploaded_file($_FILES['foto']['tmp_name'], $destino)) {
         $mensaje = 'Foto guardada: ' . htmlspecialchars($_FILES['foto']['name']);
     } else {
