@@ -28,6 +28,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['cita_id'], $_POST['es
     mysqli_stmt_bind_param($stmt, "si", $estado, $id);
     mysqli_stmt_execute($stmt);
     mysqli_stmt_close($stmt);
+    header('Location: panel.php');
+    exit;
 }
 
 // Añadir una observación a una cita (el mecánico va apuntando sobre la marcha)
@@ -38,6 +40,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['nota_id'], $_POST['no
     mysqli_stmt_bind_param($stmt, "si", $nota, $id);
     mysqli_stmt_execute($stmt);
     mysqli_stmt_close($stmt);
+    header('Location: panel.php');
+    exit;
 }
 
 $res = mysqli_query($conn, 'SELECT c.id, c.fecha, c.matricula, c.tipo, c.estado, c.observaciones, cl.nombre AS cliente
