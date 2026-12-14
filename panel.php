@@ -1,5 +1,10 @@
 <?php
 session_start();
+// Genera un token CSRF si todavía no existe
+if (empty($_SESSION['csrf_token'])) {
+    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+}
+
 // Panel de citas y presupuestos del taller
 include_once __DIR__ . '/db.php';
 include_once __DIR__ . '/tarifas.php';
@@ -8,7 +13,13 @@ if (empty($_SESSION['usuario'])) {
     header('Location: login.php');
     exit;
 }
-
+// Bloquea las peticiones POST que no tengan un token CSRF válido
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (!isset($_POST['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $_POST['csrf_token'])) {
+        http_response_code(403);
+        exit('Solicitud no válida');
+    }
+}
 // Cambio de estado de una cita (lo usa el encargado en el mostrador)
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['cita_id'], $_POST['estado'])) {
     $id = $_POST['cita_id'];
@@ -55,6 +66,7 @@ $res = mysqli_query($conn, 'SELECT c.id, c.fecha, c.matricula, c.tipo, c.estado,
 
   <h3>Cambiar estado de una cita</h3>
   <form method="post" action="panel.php">
+    <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8'); ?>">
     Cita nº: <input name="cita_id" size="4">
     Estado: <select name="estado"><option>pendiente</option><option>en_taller</option><option>listo</option><option>entregado</option></select>
     <button type="submit">Actualizar</button>
@@ -62,6 +74,7 @@ $res = mysqli_query($conn, 'SELECT c.id, c.fecha, c.matricula, c.tipo, c.estado,
 
   <h3>Añadir nota a una cita</h3>
   <form method="post" action="panel.php">
+    <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8'); ?>">
     Cita nº: <input name="nota_id" size="4">
     Nota: <input name="nota" size="40">
     <button type="submit">Añadir nota</button>
