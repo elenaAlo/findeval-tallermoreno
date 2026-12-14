@@ -10,13 +10,13 @@ session_start();
 $error = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $email    = $_POST['email'];
-    $password = md5($_POST['password']);
-    $sql = "SELECT id, nombre, email FROM personal WHERE email = ? AND password = ?";
+    $password = $_POST['password'];
+    $sql = "SELECT id, nombre, email, password FROM personal WHERE email = ?";
     $stmt = mysqli_prepare($conn, $sql);
-    mysqli_stmt_bind_param($stmt, "ss", $email, $password);
+    mysqli_stmt_bind_param($stmt, "s", $email);
     mysqli_stmt_execute($stmt);
     $res = mysqli_stmt_get_result($stmt);
-    if ($res && $fila = mysqli_fetch_assoc($res)) {
+    if ($res && ($fila = mysqli_fetch_assoc($res)) && password_verify($password, $fila['password'])) {
         $_SESSION['usuario'] = $fila['nombre'];
         $_SESSION['usuario_id'] = $fila['id'];
         header('Location: panel.php');
